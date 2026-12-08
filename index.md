@@ -20,9 +20,8 @@ An SDK for bash 5.3+, for writing bash programs the way you would in other langu
 - **Shared libraries**, loaded with one line: rayvn's own, yours, or other projects'. Built-in libraries cover styled
   output with color themes, prompts and spinners, configuration, keychain secrets and OAuth, RAM-backed temporary
   files, error handling and debug tracing, and argument parsing with usage and shell completions.
-- **One command for the project's life:** create projects, scripts, libraries and tests from templates; run tests and
-  lint; try functions in an interactive shell; generate API docs and sites like this one; and release to GitHub,
-  Homebrew and Nix.
+- **The `rayvn` CLI** creates projects, scripts, libraries and tests from templates; runs tests and lint; starts
+  a shell for trying functions; generates API docs and sites like this one; and releases to GitHub, Homebrew and Nix.
 
 [Docs](/rayvn) · [First look](/rayvn/#first-look) · [CLI reference](/rayvn/cli/) · [GitHub](https://github.com/phoggy/rayvn)
 
