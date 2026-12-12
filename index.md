@@ -9,8 +9,8 @@ nav_order: 1
 **Software for the long run.** 
 
 Your encrypted files and password vault backups should still open in twenty years,
-even if you are not the one opening them. valt and wardn are built for that: post-quantum encryption, a paper key that
-explains itself to your heirs, and recovery with one command. They are written in bash, the most durable language
+even if you are not the one opening them. valt is built for that: post-quantum encryption, a paper key that
+explains itself to your heirs, and recovery with one command. It is written in bash, the most durable language
 around, using rayvn, an SDK that makes writing serious programs in bash feel like any other language.
 
 ## [rayvn](/rayvn)
@@ -27,7 +27,7 @@ An SDK for bash 5.3+, for writing bash programs the way you would in other langu
 
 ## [valt](/valt)
 
-Public key encryption and signing for files and archives, using [age](https://age-encryption.org/) and
+Public key encryption and signing for files, archives and backups, using [age](https://age-encryption.org/) and
 [minisign](https://jedisct1.github.io/minisign/), designed so that what you encrypt today can still be opened decades
 from now, by you or by the people who come after you.
 
@@ -36,19 +36,10 @@ from now, by you or by the people who come after you.
   ([sample](/valt/assets/sample-paper-key.pdf)).
 - **Secure archives:** any number of files and directories, encrypted and signed, with tampering detected.
 - **Recovery without installing anything** but [Nix](https://nixos.org/download/), or with `age` and `tar` alone.
+- **Backups:** your [Bitwarden](https://bitwarden.com/) vault, attachments included, and your authenticator app's 2FA
+  tokens, in one signed, encrypted archive: a complete recovery set.
 
 [Docs](/valt) · [Guide to keys and passphrases](/valt/guide/) · [GitHub](https://github.com/phoggy/valt)
-
-## [wardn](/wardn)
-
-Encrypted [Bitwarden](https://bitwarden.com/) vault backup and restore, built on valt.
-
-- Backs up your vault, attachments included, as a signed, post-quantum encrypted valt archive.
-- Can include other recovery essentials, such as your authenticator app's 2FA tokens, for one complete recovery set.
-- Keeps unencrypted vault data in memory-backed storage only, never on disk, and never stores your credentials.
-- Restores to a vault, attachments and all, with only Nix installed if need be.
-
-[Docs](/wardn) · [GitHub](https://github.com/phoggy/wardn)
 
 ## Install
 
@@ -57,7 +48,7 @@ With [Homebrew](https://brew.sh):
 ```bash
 brew tap rayvn-central/tap
 brew trust --tap rayvn-central/tap
-brew install rayvn valt wardn    # or just the ones you want
+brew install rayvn valt    # or just the one you want
 ```
 
 With [Nix](https://nixos.org/download/):
@@ -65,11 +56,9 @@ With [Nix](https://nixos.org/download/):
 ```bash
 nix profile add github:phoggy/rayvn
 nix profile add github:phoggy/valt
-nix profile add github:phoggy/wardn
 ```
 
-Each project's README has the details, such as installing a specific version, and what Nix can't build on macOS (wardn
-needs the Bitwarden CLI from elsewhere there).
+Each project's README has the details, such as installing a specific version.
 
 ## Why bash?
 
