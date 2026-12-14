@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rayvn: software for the long run</title>
+<meta name="description" content="valt encrypts files and backups so they can still be opened decades from now. rayvn is the bash SDK it is built with.">
+<meta property="og:title" content="rayvn: software for the long run">
+<meta property="og:description" content="valt encrypts files and backups so they can still be opened decades from now. rayvn is the bash SDK it is built with.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rayvn.ink/">
+<link rel="canonical" href="https://rayvn.ink/">
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// The theme is chosen before the page is drawn. The setting is shared with the docs sites (see head_custom.html in
+// rayvn/etc/pages), so a choice made on one applies to all.
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('rayvn-color-scheme'); } catch (e) {}
+  var light = saved ? saved === 'light' : !matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+})();
+</script>
+<style>
+:root {
+  --bg: #27262b; --card: #2f2e35; --border: #44434d; --text: #e6e1e8; --muted: #a9a5b0; --heading: #f5f6fa; --title: #cdc5da;
+  --link: #6ea8fe; --accent: #bb86fc; --on-accent: #1d1526; --code-bg: #1f1e23; --code: #e8e6ea; --comment: #8f8b98; --string: #98fb98; --function: #6ea8fe;
+  --mark: #2eff4e; --output: #5ac8fa;
+  color-scheme: dark;
+}
+[data-theme=light] {
+  --bg: #ffffff; --card: #ffffff; --border: #dddbe3; --text: #43404d; --muted: #6b6777; --heading: #27262b; --title: #4d4660;
+  --link: #5a1fc4; --accent: #6200ee; --on-accent: #ffffff; --code-bg: #f5f4f8; --code: #27262b; --comment: #6b6777; --string: #1a7f37; --function: #0550ae;
+  --mark: #1a7f37; --output: #0b6e99;
+  color-scheme: light;
+}
+[data-theme=dark] .only-light, [data-theme=light] .only-dark { display: none; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 Montserrat, system-ui, sans-serif; }
+.wrap { max-width: 70rem; margin: 0 auto; padding: 0 1.5rem; }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { color: var(--heading); line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+img { display: block; }
+[data-theme=dark] img.only-light, [data-theme=light] img.only-dark { display: none; }
+code, pre { font-family: "Fira Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+
+.top { display: flex; justify-content: flex-end; align-items: center; padding-top: 1rem; }
+.top button { font: 500 .85rem Montserrat, system-ui, sans-serif; color: var(--muted); background: none; cursor: pointer;
+  border: 1px solid transparent; border-radius: 6px; padding: .4rem .75rem; margin-right: -.75rem; }
+.top button:hover { border-color: var(--accent); }
+
+.hero { padding: .5rem 0 1.75rem; }
+.hero h1 { color: var(--title); font-size: clamp(1.85rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -.02em; }
+.hero p { font-size: 1.05rem; margin-top: .3rem; text-wrap: balance; }  /* one line when the window is wide enough */
+
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0;  /* rows line up across cards */
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--card); overflow: hidden; }
+.stage { height: 19.5rem; position: relative; overflow: hidden; }
+.intro { padding: 1.75rem 1.75rem 1.25rem; }
+.body { padding: 1.5rem 1.75rem 1.75rem; display: flex; flex-direction: column; gap: 1.1rem; flex: 1; }
+.intro h2 { margin-bottom: 1.25rem; }
+.intro h2 img { height: 100px; width: auto; }
+.lead { font-weight: 500; color: var(--heading); }
+.body ul { margin: 0 0 .5rem; padding-left: 1.1rem; display: grid; gap: .5rem; list-style: square; }
+.body li::marker { color: var(--accent); }
+.body strong { color: var(--heading); font-weight: 600; }
+.button { background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none;
+  padding: .55rem 1.1rem; border-radius: 6px; align-self: flex-start; margin-top: auto; }
+.button:hover { filter: brightness(1.08); }
+
+.paper { display: block; mask-image: linear-gradient(#000 72%, transparent); }  /* the page fades out, rather than being cut off */
+.paper img { position: absolute; width: 360px; height: auto; left: calc(50% - 180px); top: .75rem; border-radius: 3px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .3); transition: transform .25s ease; }
+.paper:hover img { transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .paper img { transition: none; } }
+
+.term { margin: 0; height: 100%; padding: .25rem 1.75rem; overflow: auto hidden; font-size: .84rem; line-height: 1.5; color: var(--code); }
+.term .c { color: var(--comment); } .term .s { color: var(--string); } .term .f { color: var(--function); }
+.term .q { color: var(--mark); font-weight: 700; } .term b { font-weight: 700; } .term .p { color: var(--output); }
+.term .run { display: block; margin-top: 1.5rem; }
+
+section.plain { padding-top: 4rem; }
+section.plain h2 { font-size: 1.5rem; margin-bottom: .9rem; }
+.install { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.install > div { min-width: 0; }
+.install h3 { font-size: 1rem; font-weight: 600; margin-bottom: .6rem; }
+.install pre { margin: 0; padding: 1rem 1.2rem; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+  overflow-x: auto; font-size: .88rem; }
+footer { margin-top: 4.5rem; border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; font-size: .9rem; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+
+@media (max-width: 56rem) {
+  .cards, .install { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  .wrap { padding: 0 1.1rem; }
+  .paper img { width: 280px; left: calc(50% - 140px); }
+  .stage { height: 19rem; }
+  .stage.code { height: auto; }
+  .term, .install pre { font-size: .76rem; }
+  .term { padding: .25rem 1.35rem; }
+  .install pre { padding: 1.1rem; }
+  .intro, .body { padding: 1.35rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button type="button" id="theme">Light</button></div>
+
+  <header class="hero">
+    <div>
+      <h1>Software for the long run</h1>
+      <p>Your encrypted files and Bitwarden backups should open when they're needed, even if you are not the one opening them.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="cards">
+      <article class="card">
+        <div class="intro">
+          <h2>
+            <img class="only-light" src="/assets/images/valt-logo.svg" width="188" height="160" alt="valt">
+            <img class="only-dark" src="/assets/images/valt-logo-dark.svg" width="188" height="160" alt="valt">
+          </h2>
+          <p class="lead">Post-quantum public key encryption for files and backups, made to be opened decades from now, by you or by
+            your heirs.</p>
+        </div>
+        <a class="stage paper" href="/valt/assets/sample-paper-key.pdf" aria-label="See a sample paper key (PDF)">
+          <img src="/assets/images/paper-key-cover.webp" width="720" height="932" alt="">
+        </a>
+        <div class="body">
+          <ul>
+            <li><strong>Bitwarden backups</strong> save your vault, attachments included, in a signed, encrypted archive.
+              Include your 2FAS tokens too, or <a href="/valt/#backups">add sources</a> of your own.</li>
+            <li><strong>A paper key</strong> backs up your key and explains, step by step, how to use it.
+              <a href="/valt/assets/sample-paper-key.pdf">See a sample</a>.</li>
+            <li><strong>Recovery takes one command</strong>, and needs nothing installed but
+              <a href="https://nixos.org/download/">Nix</a>.</li>
+          </ul>
+          <a class="button" href="/valt/">Explore valt</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="intro">
+          <h2>
+            <img class="only-light" src="/assets/images/rayvn-logo.webp" width="549" height="656" alt="rayvn">
+            <img class="only-dark" src="/assets/images/rayvn-logo-dark.webp" width="549" height="656" alt="rayvn">
+          </h2>
+          <p class="lead">The SDK that valt is built with, for writing bash 5.3+ programs the way you would in other languages.</p>
+        </div>
+        <div class="stage code"><pre class="term" tabindex="0" aria-label="A rayvn script, and what it prints"><span class="c">#!/usr/bin/env rayvn-bash</span>
+
+<span class="f">main</span>() {
+    local name
+    <span class="f">request</span> <span class="s">"What's your name?"</span> name || <span class="f">bye</span>
+    <span class="f">show</span> primary <span class="s">"Hey ${name^}!"</span>
+}
+
+source rayvn.up <span class="s">'rayvn/prompt'</span>
+<span class="f">main</span> <span class="s">"$@"</span><span class="run"><span class="c">$</span> greet
+<span class="q">?</span> <b>What's your name?</b> <span class="p">alex</span>
+<span class="p">Hey Alex!</span></span></pre></div>
+        <div class="body">
+          <ul>
+            <li><strong>Shared libraries</strong> load with one line: prompts, color themes, configuration, keychain secrets
+              and more.</li>
+            <li><strong>The rayvn CLI</strong> creates projects, scripts, libraries and tests from templates, runs your tests,
+              lints your code, generates a docs site from its comments, and releases to GitHub, Homebrew and Nix.</li>
+            <li><strong>The rayvn shell</strong> lets you <a href="/rayvn/#trying-rayvn-functions">try library functions</a> at
+              a prompt, before you use them in a script.</li>
+          </ul>
+          <a class="button" href="/rayvn/">Explore rayvn</a>
+        </div>
+      </article>
+    </div>
+
+    <section class="plain">
+      <h2>Why bash?</h2>
+      <p>bash is everywhere, stable and small, and has been maintained for decades, so programs written in it can be counted on
+        to work far into the future. As scripts, they are also readable: anyone can check what they do.</p>
+    </section>
+
+    <section class="plain">
+      <h2>Install</h2>
+      <div class="install">
+        <div>
+          <h3>With <a href="https://brew.sh">Homebrew</a></h3>
+          <pre tabindex="0">brew tap rayvn-central/tap
+brew trust --tap rayvn-central/tap
+brew install valt rayvn  # or just one</pre>
+        </div>
+        <div>
+          <h3>With <a href="https://nixos.org/download/">Nix</a></h3>
+          <pre tabindex="0">nix profile add github:phoggy/valt
+nix profile add github:phoggy/rayvn</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer><div class="wrap">
+  <a href="/valt/">valt docs</a>
+  <a href="/rayvn/">rayvn docs</a>
+  <a href="https://github.com/phoggy/valt">valt on GitHub</a>
+  <a href="https://github.com/phoggy/rayvn">rayvn on GitHub</a>
+</div></footer>
+
+<script>
+(function () {
+  var root = document.documentElement, button = document.getElementById('theme');
+  function label() { button.textContent = root.dataset.theme === 'light' ? '🌙 Dark' : '☀️ Light'; }
+  button.addEventListener('click', function () {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('rayvn-color-scheme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
+</body>
+</html>
